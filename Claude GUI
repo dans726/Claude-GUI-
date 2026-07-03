@@ -1,0 +1,1378 @@
+-- ================================================
+-- CUSTOM GUI v3 - FINAL! DELTA COMPATIBLE
+-- Korblox ✅ | Headless ✅ | SCROLL MAIN TAB ✅
+-- Kurdish Animation R6 ✅
+-- ================================================
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local InsertService = game:GetService("InsertService")
+
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+if PlayerGui:FindFirstChild("CustomGUI") then
+    PlayerGui.CustomGUI:Destroy()
+end
+
+-- ================================================
+-- THEME
+-- ================================================
+local Theme = {
+    Background = Color3.fromRGB(13, 13, 18),
+    Sidebar = Color3.fromRGB(17, 17, 25),
+    Content = Color3.fromRGB(20, 20, 30),
+    TopBar = Color3.fromRGB(15, 15, 22),
+    Accent = Color3.fromRGB(99, 102, 241),
+    TabActive = Color3.fromRGB(36, 37, 75),
+    TabInactive = Color3.fromRGB(24, 24, 36),
+    TabText = Color3.fromRGB(150, 150, 185),
+    TabTextActive = Color3.fromRGB(255, 255, 255),
+    TextPrimary = Color3.fromRGB(225, 225, 245),
+    TextSecondary = Color3.fromRGB(110, 110, 150),
+    Border = Color3.fromRGB(38, 38, 58),
+    CloseBtn = Color3.fromRGB(210, 50, 50),
+    MinimizeBtn = Color3.fromRGB(230, 170, 30),
+    LoadBG = Color3.fromRGB(9, 9, 14),
+    Green = Color3.fromRGB(34, 197, 94),
+    Red = Color3.fromRGB(239, 68, 68),
+    Orange = Color3.fromRGB(251, 146, 60),
+}
+
+-- ================================================
+-- HELPERS
+-- ================================================
+local function Corner(p, r)
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, r or 8)
+    c.Parent = p
+    return c
+end
+
+local function Tween(obj, props, dur, style, dir)
+    TweenService:Create(obj,
+        TweenInfo.new(dur or 0.2, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out),
+        props):Play()
+end
+
+local function MakeButton(parent, size, pos, text, color, callback)
+    local btn = Instance.new("TextButton")
+    btn.Size = size
+    btn.Position = pos
+    btn.BackgroundColor3 = color or Theme.Accent
+    btn.Text = text
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextSize = 11
+    btn.Font = Enum.Font.GothamSemibold
+    btn.BorderSizePixel = 0
+    btn.AutoButtonColor = false
+    btn.Parent = parent
+    Corner(btn, 6)
+    
+    btn.MouseButton1Click:Connect(function()
+        if callback then callback() end
+        Tween(btn, {BackgroundTransparency = 0.3}, 0.08)
+        task.wait(0.08)
+        Tween(btn, {BackgroundTransparency = 0}, 0.08)
+    end)
+    
+    return btn
+end
+
+local function MakeLabel(parent, size, pos, text, color, sizeText)
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = size
+    lbl.Position = pos
+    lbl.BackgroundTransparency = 1
+    lbl.Text = text or ""
+    lbl.TextColor3 = color or Theme.TextPrimary
+    lbl.TextSize = sizeText or 12
+    lbl.Font = Enum.Font.Gotham
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.Parent = parent
+    return lbl
+end
+
+-- ================================================
+-- SCREENGUI
+-- ================================================
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "CustomGUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.DisplayOrder = 999
+ScreenGui.IgnoreGuiInset = true
+ScreenGui.Parent = PlayerGui
+
+-- ================================================
+-- LOADING SCREEN
+-- ================================================
+local LoadScreen = Instance.new("Frame")
+LoadScreen.Name = "LoadScreen"
+LoadScreen.Size = UDim2.new(1, 0, 1, 0)
+LoadScreen.BackgroundColor3 = Theme.LoadBG
+LoadScreen.BorderSizePixel = 0
+LoadScreen.ZIndex = 50
+LoadScreen.Parent = ScreenGui
+
+local GlowBG = Instance.new("Frame")
+GlowBG.Size = UDim2.new(0, 260, 0, 260)
+GlowBG.Position = UDim2.new(0.5, -130, 0.5, -130)
+GlowBG.BackgroundColor3 = Theme.Accent
+GlowBG.BackgroundTransparency = 0.88
+GlowBG.BorderSizePixel = 0
+GlowBG.ZIndex = 51
+GlowBG.Parent = LoadScreen
+Corner(GlowBG, 130)
+
+local GlowRing = Instance.new("Frame")
+GlowRing.Size = UDim2.new(0, 128, 0, 128)
+GlowRing.Position = UDim2.new(0.5, -64, 0.5, -90)
+GlowRing.BackgroundColor3 = Theme.Accent
+GlowRing.BackgroundTransparency = 0.55
+GlowRing.BorderSizePixel = 0
+GlowRing.ZIndex = 52
+GlowRing.Parent = LoadScreen
+Corner(GlowRing, 64)
+
+local LogoCircle = Instance.new("TextButton")
+LogoCircle.Name = "LogoCircle"
+LogoCircle.Size = UDim2.new(0, 108, 0, 108)
+LogoCircle.Position = UDim2.new(0.5, -54, 0.5, -82)
+LogoCircle.BackgroundColor3 = Theme.Accent
+LogoCircle.BorderSizePixel = 0
+LogoCircle.Text = ""
+LogoCircle.AutoButtonColor = false
+LogoCircle.ZIndex = 53
+LogoCircle.Parent = LoadScreen
+Corner(LogoCircle, 54)
+
+local LogoLetter = Instance.new("TextLabel")
+LogoLetter.Size = UDim2.new(1, 0, 1, 0)
+LogoLetter.BackgroundTransparency = 1
+LogoLetter.Text = "C"
+LogoLetter.TextColor3 = Color3.fromRGB(255, 255, 255)
+LogoLetter.TextSize = 56
+LogoLetter.Font = Enum.Font.GothamBold
+LogoLetter.TextXAlignment = Enum.TextXAlignment.Center
+LogoLetter.ZIndex = 54
+LogoLetter.Parent = LogoCircle
+
+local LoadTitle = Instance.new("TextLabel")
+LoadTitle.Size = UDim2.new(0, 220, 0, 30)
+LoadTitle.Position = UDim2.new(0.5, -110, 0.5, 42)
+LoadTitle.BackgroundTransparency = 1
+LoadTitle.Text = "Claude GUI"
+LoadTitle.TextColor3 = Theme.TextPrimary
+LoadTitle.TextSize = 22
+LoadTitle.Font = Enum.Font.GothamBold
+LoadTitle.TextXAlignment = Enum.TextXAlignment.Center
+LoadTitle.ZIndex = 53
+LoadTitle.Parent = LoadScreen
+
+local LoadHint = Instance.new("TextLabel")
+LoadHint.Size = UDim2.new(0, 220, 0, 20)
+LoadHint.Position = UDim2.new(0.5, -110, 0.5, 76)
+LoadHint.BackgroundTransparency = 1
+LoadHint.Text = "Tap logo to open"
+LoadHint.TextColor3 = Theme.TextSecondary
+LoadHint.TextSize = 12
+LoadHint.Font = Enum.Font.Gotham
+LoadHint.TextXAlignment = Enum.TextXAlignment.Center
+LoadHint.ZIndex = 53
+LoadHint.Parent = LoadScreen
+
+local VerTag = Instance.new("TextLabel")
+VerTag.Size = UDim2.new(0, 200, 0, 16)
+VerTag.Position = UDim2.new(0.5, -100, 1, -24)
+VerTag.BackgroundTransparency = 1
+VerTag.Text = "v3.0 • Delta Executor"
+VerTag.TextColor3 = Color3.fromRGB(60, 60, 90)
+VerTag.TextSize = 11
+VerTag.Font = Enum.Font.Gotham
+VerTag.TextXAlignment = Enum.TextXAlignment.Center
+VerTag.ZIndex = 53
+VerTag.Parent = LoadScreen
+
+local pulsing = true
+task.spawn(function()
+    while pulsing do
+        Tween(GlowRing, {BackgroundTransparency = 0.35}, 0.9, Enum.EasingStyle.Sine)
+        Tween(GlowBG, {BackgroundTransparency = 0.80}, 0.9, Enum.EasingStyle.Sine)
+        task.wait(0.9)
+        Tween(GlowRing, {BackgroundTransparency = 0.65}, 0.9, Enum.EasingStyle.Sine)
+        Tween(GlowBG, {BackgroundTransparency = 0.92}, 0.9, Enum.EasingStyle.Sine)
+        task.wait(0.9)
+    end
+end)
+
+-- ================================================
+-- MAIN FRAME
+-- ================================================
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 420, 0, 300)
+MainFrame.Position = UDim2.new(0.5, -210, 0.5, -150)
+MainFrame.BackgroundColor3 = Theme.Background
+MainFrame.BackgroundTransparency = 1
+MainFrame.BorderSizePixel = 0
+MainFrame.ClipsDescendants = true
+MainFrame.ZIndex = 10
+MainFrame.Parent = ScreenGui
+Corner(MainFrame, 13)
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Color = Theme.Border
+MainStroke.Thickness = 1.5
+MainStroke.Transparency = 1
+MainStroke.Parent = MainFrame
+
+-- ================================================
+-- TOP BAR
+-- ================================================
+local TopBar = Instance.new("Frame")
+TopBar.Size = UDim2.new(1, 0, 0, 38)
+TopBar.BackgroundColor3 = Theme.TopBar
+TopBar.BorderSizePixel = 0
+TopBar.ZIndex = 11
+TopBar.Parent = MainFrame
+
+local TBLine = Instance.new("Frame")
+TBLine.Size = UDim2.new(1, 0, 0, 1)
+TBLine.Position = UDim2.new(0, 0, 1, -1)
+TBLine.BackgroundColor3 = Theme.Border
+TBLine.BorderSizePixel = 0
+TBLine.Parent = TopBar
+
+local TitleLbl = Instance.new("TextLabel")
+TitleLbl.Size = UDim2.new(1, -80, 1, 0)
+TitleLbl.Position = UDim2.new(0, 14, 0, 0)
+TitleLbl.BackgroundTransparency = 1
+TitleLbl.Text = "✦ Claude GUI"
+TitleLbl.TextColor3 = Theme.TextPrimary
+TitleLbl.TextSize = 14
+TitleLbl.Font = Enum.Font.GothamBold
+TitleLbl.TextXAlignment = Enum.TextXAlignment.Left
+TitleLbl.ZIndex = 12
+TitleLbl.Parent = TopBar
+
+local WinBox = Instance.new("Frame")
+WinBox.Size = UDim2.new(0, 52, 0, 38)
+WinBox.Position = UDim2.new(1, -58, 0, 0)
+WinBox.BackgroundTransparency = 1
+WinBox.ZIndex = 12
+WinBox.Parent = TopBar
+
+local WinBtnMin = Instance.new("TextButton")
+WinBtnMin.Size = UDim2.new(0, 13, 0, 13)
+WinBtnMin.Position = UDim2.new(0, 0, 0.5, -6)
+WinBtnMin.BackgroundColor3 = Theme.MinimizeBtn
+WinBtnMin.Text = ""
+WinBtnMin.BorderSizePixel = 0
+WinBtnMin.AutoButtonColor = false
+WinBtnMin.ZIndex = 13
+WinBtnMin.Parent = WinBox
+Corner(WinBtnMin, 7)
+
+local WinBtnClose = Instance.new("TextButton")
+WinBtnClose.Size = UDim2.new(0, 13, 0, 13)
+WinBtnClose.Position = UDim2.new(0, 20, 0.5, -6)
+WinBtnClose.BackgroundColor3 = Theme.CloseBtn
+WinBtnClose.Text = ""
+WinBtnClose.BorderSizePixel = 0
+WinBtnClose.AutoButtonColor = false
+WinBtnClose.ZIndex = 13
+WinBtnClose.Parent = WinBox
+Corner(WinBtnClose, 7)
+
+-- ================================================
+-- BODY
+-- ================================================
+local BodyFrame = Instance.new("Frame")
+BodyFrame.Size = UDim2.new(1, 0, 1, -38)
+BodyFrame.Position = UDim2.new(0, 0, 0, 38)
+BodyFrame.BackgroundTransparency = 1
+BodyFrame.BorderSizePixel = 0
+BodyFrame.ZIndex = 11
+BodyFrame.Parent = MainFrame
+
+-- ================================================
+-- SIDEBAR
+-- ================================================
+local Sidebar = Instance.new("Frame")
+Sidebar.Name = "Sidebar"
+Sidebar.Size = UDim2.new(0, 90, 1, 0)
+Sidebar.Position = UDim2.new(0, 0, 0, 0)
+Sidebar.BackgroundColor3 = Theme.Sidebar
+Sidebar.BorderSizePixel = 0
+Sidebar.ClipsDescendants = true
+Sidebar.ZIndex = 12
+Sidebar.Parent = BodyFrame
+
+local SBLine = Instance.new("Frame")
+SBLine.Size = UDim2.new(0, 1, 1, 0)
+SBLine.Position = UDim2.new(1, -1, 0, 0)
+SBLine.BackgroundColor3 = Theme.Border
+SBLine.BorderSizePixel = 0
+SBLine.ZIndex = 13
+SBLine.Parent = Sidebar
+
+-- ================================================
+-- CONTENT AREA
+-- ================================================
+local ContentArea = Instance.new("Frame")
+ContentArea.Size = UDim2.new(1, -90, 1, 0)
+ContentArea.Position = UDim2.new(0, 90, 0, 0)
+ContentArea.BackgroundColor3 = Theme.Content
+ContentArea.BorderSizePixel = 0
+ContentArea.ClipsDescendants = true
+ContentArea.ZIndex = 12
+ContentArea.Parent = BodyFrame
+
+-- ================================================
+-- TAB DATA
+-- ================================================
+local TabConfig = {
+    {id = "Main", label = "Main", icon = "⚡"},
+    {id = "Aksesoris", label = "Aksesoris", icon = "🎨"},
+    {id = "CopyAvatar", label = "Copy Avatar", icon = "👤"},
+    {id = "Setting", label = "Setting", icon = "⚙"},
+    {id = "Info", label = "Info", icon = "ℹ"},
+}
+
+local TAB_H = 48
+local TAB_GAP = 5
+local TAB_PAD = 8
+
+local Tabs = {}
+local ActiveTab = nil
+
+-- ================================================
+-- SCRIPT EXECUTION
+-- ================================================
+local function ExecuteScript(url, name)
+    print("[CustomGUI] Menjalankan: " .. name)
+    pcall(function()
+        loadstring(game:HttpGet(url))()
+    end)
+end
+
+-- ================================================
+-- 🔥 KORBLOX
+-- ================================================
+local KORBLOX_MESH_ID = "rbxassetid://101851696"
+local KORBLOX_TEXTURE_ID = "rbxassetid://101851254"
+local DARK_GREY_COLOR = Color3.fromRGB(64, 64, 64)
+
+local function applyKorblox()
+    pcall(function()
+        local char = LocalPlayer.Character
+        if not char then return end
+        local hum = char:FindFirstChildOfClass("Humanoid")
+        if not hum then return end
+
+        if hum.RigType == Enum.HumanoidRigType.R15 then
+            local rf = char:FindFirstChild("RightFoot")
+            local rl = char:FindFirstChild("RightLowerLeg")
+            local ru = char:FindFirstChild("RightUpperLeg")
+
+            if ru and rl and rf then
+                rf.Transparency = 1
+                rl.Transparency = 1
+                ru.MeshId = "http://www.roblox.com/asset/?id=902942096"
+                ru.TextureID = "http://roblox.com/asset/?id=902843398"
+                ru.Color = Color3.new(1, 1, 1)
+                ru.Transparency = 0
+            end
+        else
+            local rightLeg = char:FindFirstChild("Right Leg")
+            if rightLeg then
+                for _, v in ipairs(char:GetChildren()) do
+                    if v:IsA("CharacterMesh") and v.BodyPart == Enum.BodyPart.RightLeg then
+                        v:Destroy()
+                    end
+                end
+                local mesh = rightLeg:FindFirstChildOfClass("SpecialMesh")
+                if not mesh then
+                    mesh = Instance.new("SpecialMesh")
+                    mesh.Parent = rightLeg
+                end
+                rightLeg.Color = DARK_GREY_COLOR
+                rightLeg.Transparency = 0
+                mesh.MeshType = Enum.MeshType.FileMesh
+                mesh.MeshId = KORBLOX_MESH_ID
+                mesh.TextureId = KORBLOX_TEXTURE_ID
+                mesh.Scale = Vector3.new(1, 1, 1)
+            end
+        end
+        print("[Korblox] ✅ BERHASIL!")
+        return true
+    end)
+    return false
+end
+
+local korbloxRunning = false
+local function StartKorbloxLoop()
+    if korbloxRunning then return end
+    korbloxRunning = true
+    task.spawn(function()
+        while korbloxRunning do
+            if LocalPlayer.Character then
+                applyKorblox()
+            end
+            task.wait(0.5)
+        end
+    end)
+    LocalPlayer.CharacterAdded:Connect(applyKorblox)
+end
+
+-- ================================================
+-- 🔥 HEADLESS
+-- ================================================
+local function ApplyHeadless()
+    pcall(function()
+        print("[Headless] Memasang...")
+        local char = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+        local head = char:FindFirstChild("Head")
+        if head then
+            head.Transparency = 1
+            head.Size = Vector3.new(0.001, 0.001, 0.001)
+            for _, v in pairs(head:GetChildren()) do
+                if v:IsA("Decal") or v:IsA("SpecialMesh") then
+                    v:Destroy()
+                end
+            end
+        end
+        local humanoid = char:FindFirstChild("Humanoid")
+        if humanoid then
+            local desc = humanoid:FindFirstChild("HumanoidDescription")
+            if desc then
+                desc.Head = ""
+                humanoid:ApplyDescription(desc)
+            end
+        end
+        print("[Headless] ✅ BERHASIL!")
+        return true
+    end)
+    return false
+end
+
+-- ================================================
+-- RESET
+-- ================================================
+local function ResetAppearance()
+    pcall(function()
+        print("[Reset] Mereset...")
+        korbloxRunning = false
+        local char = LocalPlayer.Character
+        if char then
+            local head = char:FindFirstChild("Head")
+            if head then
+                head.Transparency = 0
+                head.Size = Vector3.new(2, 1, 1)
+            end
+            local leftLeg = char:FindFirstChild("Left Leg")
+            local rightLeg = char:FindFirstChild("Right Leg")
+            if leftLeg then leftLeg.Transparency = 0 end
+            if rightLeg then rightLeg.Transparency = 0 end
+            local ru = char:FindFirstChild("RightUpperLeg")
+            local rl = char:FindFirstChild("RightLowerLeg")
+            local rf = char:FindFirstChild("RightFoot")
+            if ru then 
+                ru.MeshId = ""
+                ru.TextureID = ""
+                ru.Transparency = 0
+            end
+            if rl then rl.Transparency = 0 end
+            if rf then rf.Transparency = 0 end
+            local humanoid = char:FindFirstChild("Humanoid")
+            if humanoid then
+                local desc = humanoid:FindFirstChild("HumanoidDescription")
+                if desc then
+                    desc.LeftLeg = ""
+                    desc.RightLeg = ""
+                    desc.Head = ""
+                    humanoid:ApplyDescription(desc)
+                end
+            end
+        end
+        print("[Reset] ✅ BERHASIL!")
+        return true
+    end)
+    return false
+end
+
+-- ================================================
+-- BUILD MAIN TAB (DENGAN SCROLL + KURDISH R6)
+-- ================================================
+local function BuildMainContent()
+    local F = Instance.new("Frame")
+    F.Name = "Main_Content"
+    F.Size = UDim2.new(1, 0, 1, 0)
+    F.BackgroundTransparency = 1
+    F.Visible = false
+    F.ClipsDescendants = true
+    F.ZIndex = 13
+    F.Parent = ContentArea
+
+    -- 🔥 SCROLLING FRAME
+    local ScrollFrame = Instance.new("ScrollingFrame")
+    ScrollFrame.Size = UDim2.new(1, 0, 1, 0)
+    ScrollFrame.Position = UDim2.new(0, 0, 0, 0)
+    ScrollFrame.BackgroundTransparency = 1
+    ScrollFrame.BorderSizePixel = 0
+    ScrollFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+    ScrollFrame.ScrollBarThickness = 3
+    ScrollFrame.ScrollBarImageColor3 = Theme.Accent
+    ScrollFrame.Parent = F
+
+    -- Header (tetap di atas)
+    local Header = Instance.new("Frame")
+    Header.Size = UDim2.new(1, -14, 0, 30)
+    Header.Position = UDim2.new(0, 7, 0, 8)
+    Header.BackgroundColor3 = Color3.fromRGB(26, 26, 40)
+    Header.BorderSizePixel = 0
+    Header.ZIndex = 14
+    Header.Parent = F
+
+    local HIcon = Instance.new("TextLabel")
+    HIcon.Size = UDim2.new(0, 26, 1, 0)
+    HIcon.Position = UDim2.new(0, 7, 0, 0)
+    HIcon.BackgroundTransparency = 1
+    HIcon.Text = "⚡"
+    HIcon.TextSize = 14
+    HIcon.Font = Enum.Font.Gotham
+    HIcon.ZIndex = 15
+    HIcon.Parent = Header
+
+    local HTitle = Instance.new("TextLabel")
+    HTitle.Size = UDim2.new(1, -36, 1, 0)
+    HTitle.Position = UDim2.new(0, 30, 0, 0)
+    HTitle.BackgroundTransparency = 1
+    HTitle.Text = "Main Scripts"
+    HTitle.TextColor3 = Theme.TextPrimary
+    HTitle.TextSize = 13
+    HTitle.Font = Enum.Font.GothamBold
+    HTitle.TextXAlignment = Enum.TextXAlignment.Left
+    HTitle.ZIndex = 15
+    HTitle.Parent = Header
+
+    -- Divider
+    local Div = Instance.new("Frame")
+    Div.Size = UDim2.new(1, -14, 0, 1)
+    Div.Position = UDim2.new(0, 7, 0, 46)
+    Div.BackgroundColor3 = Theme.Border
+    Div.BorderSizePixel = 0
+    Div.ZIndex = 14
+    Div.Parent = F
+
+    -- Container buat isi di dalam ScrollFrame
+    local Container = Instance.new("Frame")
+    Container.Size = UDim2.new(1, -10, 0, 0)
+    Container.Position = UDim2.new(0, 5, 0, 0)
+    Container.BackgroundTransparency = 1
+    Container.Parent = ScrollFrame
+
+    local yPos = 10
+    local spacing = 52
+
+    -- FOXNAME
+    local foxBtn = MakeButton(Container,
+        UDim2.new(0, 120, 0, 34),
+        UDim2.new(0, 5, 0, yPos),
+        "🦊 FOXNAME",
+        Color3.fromRGB(34, 197, 94),
+        function()
+            ExecuteScript("https://raw.githubusercontent.com/caomod2077/Script/refs/heads/main/FoxnameHub.lua", "FOXNAME HUB")
+        end
+    )
+    local foxLabel = MakeLabel(Container,
+        UDim2.new(0, 130, 0, 16),
+        UDim2.new(0, 135, 0, yPos + 10),
+        "Nights in the Forest",
+        Theme.TextSecondary, 9
+    )
+
+    -- VOIDWARE
+    yPos = yPos + spacing
+    local voidBtn = MakeButton(Container,
+        UDim2.new(0, 120, 0, 34),
+        UDim2.new(0, 5, 0, yPos),
+        "🌀 VOIDWARE",
+        Color3.fromRGB(99, 102, 241),
+        function()
+            ExecuteScript("https://raw.githubusercontent.com/VapeVoidware/VW-Add/main/nightsintheforest.lua", "VOIDWARE")
+        end
+    )
+    local voidLabel = MakeLabel(Container,
+        UDim2.new(0, 130, 0, 16),
+        UDim2.new(0, 135, 0, yPos + 10),
+        "Nights in the Forest",
+        Theme.TextSecondary, 9
+    )
+
+    -- BONAPARTE
+    yPos = yPos + spacing
+    local bonaparteBtn = MakeButton(Container,
+        UDim2.new(0, 120, 0, 34),
+        UDim2.new(0, 5, 0, yPos),
+        "👑 BONAPARTE",
+        Color3.fromRGB(251, 146, 60),
+        function()
+            ExecuteScript("https://raw.githubusercontent.com/bun143/Loader-Bonapartehub/main/loader_button.lua", "BONAPARTE HUB")
+        end
+    )
+    local bonaparteLabel = MakeLabel(Container,
+        UDim2.new(0, 130, 0, 16),
+        UDim2.new(0, 135, 0, yPos + 10),
+        "The Button",
+        Theme.TextSecondary, 9
+    )
+
+    -- SUKUNA R6
+    yPos = yPos + spacing
+    local sukunaBtn = MakeButton(Container,
+        UDim2.new(0, 120, 0, 34),
+        UDim2.new(0, 5, 0, yPos),
+        "👹 SUKUNA R6",
+        Color3.fromRGB(239, 68, 68),
+        function()
+            ExecuteScript("https://pastebin.com/raw/6sgRnvby", "SUKUNA R6")
+        end
+    )
+    local sukunaLabel = MakeLabel(Container,
+        UDim2.new(0, 130, 0, 16),
+        UDim2.new(0, 135, 0, yPos + 10),
+        "R6 Script",
+        Theme.TextSecondary, 9
+    )
+
+    -- JUN R6
+    yPos = yPos + spacing
+    local junBtn = MakeButton(Container,
+        UDim2.new(0, 120, 0, 34),
+        UDim2.new(0, 5, 0, yPos),
+        "🎯 JUN R6",
+        Color3.fromRGB(251, 146, 60),
+        function()
+            ExecuteScript("https://pastebin.com/raw/S8WpAb5C", "JUN R6")
+        end
+    )
+    local junLabel = MakeLabel(Container,
+        UDim2.new(0, 130, 0, 16),
+        UDim2.new(0, 135, 0, yPos + 10),
+        "R6 Script",
+        Theme.TextSecondary, 9
+    )
+
+    -- 🔥 KURDISH ANIMATION R6
+    yPos = yPos + spacing
+    local kurdishBtn = MakeButton(Container,
+        UDim2.new(0, 120, 0, 34),
+        UDim2.new(0, 5, 0, yPos),
+        "🏴 KURDISH R6",
+        Color3.fromRGB(34, 197, 94),
+        function()
+            ExecuteScript("https://raw.githubusercontent.com/u72xz/Kurdish-r6-Animation/refs/heads/main/Kurdish-R6-Animation", "KURDISH ANIMATION R6")
+        end
+    )
+    local kurdishLabel = MakeLabel(Container,
+        UDim2.new(0, 130, 0, 16),
+        UDim2.new(0, 135, 0, yPos + 10),
+        "R6 Animation",
+        Theme.TextSecondary, 9
+    )
+
+    yPos = yPos + spacing + 20
+
+    Container.Size = UDim2.new(1, -10, 0, yPos)
+    ScrollFrame.CanvasSize = UDim2.new(0, 0, 0, yPos + 10)
+
+    return F
+end
+
+-- ================================================
+-- BUILD AKSESORIS TAB
+-- ================================================
+local function BuildAksesorisContent()
+    local F = Instance.new("Frame")
+    F.Name = "Aksesoris_Content"
+    F.Size = UDim2.new(1, 0, 1, 0)
+    F.BackgroundTransparency = 1
+    F.Visible = false
+    F.ClipsDescendants = true
+    F.ZIndex = 13
+    F.Parent = ContentArea
+
+    local Header = Instance.new("Frame")
+    Header.Size = UDim2.new(1, -14, 0, 30)
+    Header.Position = UDim2.new(0, 7, 0, 8)
+    Header.BackgroundColor3 = Color3.fromRGB(26, 26, 40)
+    Header.BorderSizePixel = 0
+    Header.ZIndex = 14
+    Header.Parent = F
+    Corner(Header, 7)
+
+    local HIcon = Instance.new("TextLabel")
+    HIcon.Size = UDim2.new(0, 26, 1, 0)
+    HIcon.Position = UDim2.new(0, 7, 0, 0)
+    HIcon.BackgroundTransparency = 1
+    HIcon.Text = "🎨"
+    HIcon.TextSize = 14
+    HIcon.Font = Enum.Font.Gotham
+    HIcon.ZIndex = 15
+    HIcon.Parent = Header
+
+    local HTitle = Instance.new("TextLabel")
+    HTitle.Size = UDim2.new(1, -36, 1, 0)
+    HTitle.Position = UDim2.new(0, 30, 0, 0)
+    HTitle.BackgroundTransparency = 1
+    HTitle.Text = "Aksesoris"
+    HTitle.TextColor3 = Theme.TextPrimary
+    HTitle.TextSize = 13
+    HTitle.Font = Enum.Font.GothamBold
+    HTitle.TextXAlignment = Enum.TextXAlignment.Left
+    HTitle.ZIndex = 15
+    HTitle.Parent = Header
+
+    local Div = Instance.new("Frame")
+    Div.Size = UDim2.new(1, -14, 0, 1)
+    Div.Position = UDim2.new(0, 7, 0, 46)
+    Div.BackgroundColor3 = Theme.Border
+    Div.BorderSizePixel = 0
+    Div.ZIndex = 14
+    Div.Parent = F
+
+    local yPos = 55
+    local spacing = 60
+
+    local korbloxBtn = MakeButton(F,
+        UDim2.new(0, 100, 0, 38),
+        UDim2.new(0, 10, 0, yPos),
+        "🦴 KORBLOX",
+        Color3.fromRGB(239, 68, 68),
+        function()
+            StartKorbloxLoop()
+            local status = F:FindFirstChild("KorbloxStatus")
+            if status then
+                status.Text = "✅ AKTIF"
+                status.TextColor3 = Color3.fromRGB(34, 197, 94)
+            end
+        end
+    )
+    local korbloxStatus = Instance.new("TextLabel")
+    korbloxStatus.Name = "KorbloxStatus"
+    korbloxStatus.Size = UDim2.new(0, 80, 0, 16)
+    korbloxStatus.Position = UDim2.new(0, 120, 0, yPos + 12)
+    korbloxStatus.BackgroundTransparency = 1
+    korbloxStatus.Text = "⚪ NONAKTIF"
+    korbloxStatus.TextColor3 = Theme.TextSecondary
+    korbloxStatus.TextSize = 10
+    korbloxStatus.Font = Enum.Font.GothamBold
+    korbloxStatus.TextXAlignment = Enum.TextXAlignment.Left
+    korbloxStatus.Parent = F
+
+    yPos = yPos + spacing
+    local headlessBtn = MakeButton(F,
+        UDim2.new(0, 100, 0, 38),
+        UDim2.new(0, 10, 0, yPos),
+        "👤 HEADLESS",
+        Color3.fromRGB(34, 197, 94),
+        function()
+            local success = ApplyHeadless()
+            local status = F:FindFirstChild("HeadlessStatus")
+            if status then
+                if success then
+                    status.Text = "✅ AKTIF"
+                    status.TextColor3 = Color3.fromRGB(34, 197, 94)
+                else
+                    status.Text = "❌ GAGAL"
+                    status.TextColor3 = Color3.fromRGB(239, 68, 68)
+                end
+            end
+        end
+    )
+    local headlessStatus = Instance.new("TextLabel")
+    headlessStatus.Name = "HeadlessStatus"
+    headlessStatus.Size = UDim2.new(0, 80, 0, 16)
+    headlessStatus.Position = UDim2.new(0, 120, 0, yPos + 12)
+    headlessStatus.BackgroundTransparency = 1
+    headlessStatus.Text = "⚪ NONAKTIF"
+    headlessStatus.TextColor3 = Theme.TextSecondary
+    headlessStatus.TextSize = 10
+    headlessStatus.Font = Enum.Font.GothamBold
+    headlessStatus.TextXAlignment = Enum.TextXAlignment.Left
+    headlessStatus.Parent = F
+
+    yPos = yPos + spacing + 10
+    local resetBtn = MakeButton(F,
+        UDim2.new(0, 100, 0, 32),
+        UDim2.new(0, 10, 0, yPos),
+        "🔄 RESET",
+        Color3.fromRGB(100, 100, 120),
+        function()
+            ResetAppearance()
+            local korbloxStatus = F:FindFirstChild("KorbloxStatus")
+            if korbloxStatus then
+                korbloxStatus.Text = "⚪ NONAKTIF"
+                korbloxStatus.TextColor3 = Theme.TextSecondary
+            end
+            local headlessStatus = F:FindFirstChild("HeadlessStatus")
+            if headlessStatus then
+                headlessStatus.Text = "⚪ NONAKTIF"
+                headlessStatus.TextColor3 = Theme.TextSecondary
+            end
+        end
+    )
+
+    yPos = yPos + 45
+    local infoText = Instance.new("TextLabel")
+    infoText.Size = UDim2.new(0, 280, 0, 30)
+    infoText.Position = UDim2.new(0, 10, 0, yPos)
+    infoText.BackgroundTransparency = 1
+    infoText.Text = "💡 Klik KORBLOX untuk memakai (otomatis jalan terus).\nKlik HEADLESS untuk menghilangkan kepala."
+    infoText.TextColor3 = Theme.TextSecondary
+    infoText.TextSize = 10
+    infoText.Font = Enum.Font.Gotham
+    infoText.TextXAlignment = Enum.TextXAlignment.Left
+    infoText.TextWrapped = true
+    infoText.Parent = F
+
+    return F
+end
+
+-- ================================================
+-- BUILD COPY AVATAR TAB (KOSONG)
+-- ================================================
+local function BuildCopyAvatarContent()
+    local F = Instance.new("Frame")
+    F.Name = "CopyAvatar_Content"
+    F.Size = UDim2.new(1, 0, 1, 0)
+    F.BackgroundTransparency = 1
+    F.Visible = false
+    F.ClipsDescendants = true
+    F.ZIndex = 13
+    F.Parent = ContentArea
+
+    local Header = Instance.new("Frame")
+    Header.Size = UDim2.new(1, -14, 0, 30)
+    Header.Position = UDim2.new(0, 7, 0, 8)
+    Header.BackgroundColor3 = Color3.fromRGB(26, 26, 40)
+    Header.BorderSizePixel = 0
+    Header.ZIndex = 14
+    Header.Parent = F
+    Corner(Header, 7)
+
+    local HIcon = Instance.new("TextLabel")
+    HIcon.Size = UDim2.new(0, 26, 1, 0)
+    HIcon.Position = UDim2.new(0, 7, 0, 0)
+    HIcon.BackgroundTransparency = 1
+    HIcon.Text = "👤"
+    HIcon.TextSize = 14
+    HIcon.Font = Enum.Font.Gotham
+    HIcon.ZIndex = 15
+    HIcon.Parent = Header
+
+    local HTitle = Instance.new("TextLabel")
+    HTitle.Size = UDim2.new(1, -36, 1, 0)
+    HTitle.Position = UDim2.new(0, 30, 0, 0)
+    HTitle.BackgroundTransparency = 1
+    HTitle.Text = "Copy Avatar"
+    HTitle.TextColor3 = Theme.TextPrimary
+    HTitle.TextSize = 13
+    HTitle.Font = Enum.Font.GothamBold
+    HTitle.TextXAlignment = Enum.TextXAlignment.Left
+    HTitle.ZIndex = 15
+    HTitle.Parent = Header
+
+    local Div = Instance.new("Frame")
+    Div.Size = UDim2.new(1, -14, 0, 1)
+    Div.Position = UDim2.new(0, 7, 0, 46)
+    Div.BackgroundColor3 = Theme.Border
+    Div.BorderSizePixel = 0
+    Div.ZIndex = 14
+    Div.Parent = F
+
+    local infoText = Instance.new("TextLabel")
+    infoText.Size = UDim2.new(0, 250, 0, 30)
+    infoText.Position = UDim2.new(0.5, -125, 0.5, -15)
+    infoText.BackgroundTransparency = 1
+    infoText.Text = "⚠️ Fitur Copy Avatar\nSedang Dalam Pengembangan"
+    infoText.TextColor3 = Theme.TextSecondary
+    infoText.TextSize = 12
+    infoText.Font = Enum.Font.GothamBold
+    infoText.TextXAlignment = Enum.TextXAlignment.Center
+    infoText.TextYAlignment = Enum.TextYAlignment.Center
+    infoText.Parent = F
+
+    return F
+end
+
+-- ================================================
+-- BUILD SETTING TAB
+-- ================================================
+local function BuildSettingContent()
+    local F = Instance.new("Frame")
+    F.Name = "Setting_Content"
+    F.Size = UDim2.new(1, 0, 1, 0)
+    F.BackgroundTransparency = 1
+    F.Visible = false
+    F.ClipsDescendants = true
+    F.ZIndex = 13
+    F.Parent = ContentArea
+
+    local Header = Instance.new("Frame")
+    Header.Size = UDim2.new(1, -14, 0, 30)
+    Header.Position = UDim2.new(0, 7, 0, 8)
+    Header.BackgroundColor3 = Color3.fromRGB(26, 26, 40)
+    Header.BorderSizePixel = 0
+    Header.ZIndex = 14
+    Header.Parent = F
+    Corner(Header, 7)
+
+    local HIcon = Instance.new("TextLabel")
+    HIcon.Size = UDim2.new(0, 26, 1, 0)
+    HIcon.Position = UDim2.new(0, 7, 0, 0)
+    HIcon.BackgroundTransparency = 1
+    HIcon.Text = "⚙"
+    HIcon.TextSize = 14
+    HIcon.Font = Enum.Font.Gotham
+    HIcon.ZIndex = 15
+    HIcon.Parent = Header
+
+    local HTitle = Instance.new("TextLabel")
+    HTitle.Size = UDim2.new(1, -36, 1, 0)
+    HTitle.Position = UDim2.new(0, 30, 0, 0)
+    HTitle.BackgroundTransparency = 1
+    HTitle.Text = "Settings"
+    HTitle.TextColor3 = Theme.TextPrimary
+    HTitle.TextSize = 13
+    HTitle.Font = Enum.Font.GothamBold
+    HTitle.TextXAlignment = Enum.TextXAlignment.Left
+    HTitle.ZIndex = 15
+    HTitle.Parent = Header
+
+    local Div = Instance.new("Frame")
+    Div.Size = UDim2.new(1, -14, 0, 1)
+    Div.Position = UDim2.new(0, 7, 0, 46)
+    Div.BackgroundColor3 = Theme.Border
+    Div.BorderSizePixel = 0
+    Div.ZIndex = 14
+    Div.Parent = F
+
+    local yPos = 55
+    local spacing = 40
+
+    local sectionLabel = MakeLabel(F,
+        UDim2.new(0, 200, 0, 18),
+        UDim2.new(0, 10, 0, yPos),
+        "📌 GENERAL",
+        Theme.Accent, 13
+    )
+
+    yPos = yPos + spacing
+    local guiLabel = MakeLabel(F,
+        UDim2.new(0, 150, 0, 16),
+        UDim2.new(0, 10, 0, yPos),
+        "Pengaturan GUI:",
+        Theme.TextSecondary, 11
+    )
+
+    local guiToggleFrame = Instance.new("Frame")
+    guiToggleFrame.Size = UDim2.new(0, 180, 0, 20)
+    guiToggleFrame.Position = UDim2.new(0, 150, 0, yPos)
+    guiToggleFrame.BackgroundTransparency = 1
+    guiToggleFrame.Parent = F
+
+    local soundToggle = MakeButton(guiToggleFrame,
+        UDim2.new(0, 80, 0, 20),
+        UDim2.new(0, 0, 0, 0),
+        "🔊 Suara: ON",
+        Color3.fromRGB(34, 197, 94),
+        function()
+            local current = soundToggle.Text
+            if current:find("ON") then
+                soundToggle.Text = "🔇 Suara: OFF"
+                soundToggle.BackgroundColor3 = Color3.fromRGB(239, 68, 68)
+            else
+                soundToggle.Text = "🔊 Suara: ON"
+                soundToggle.BackgroundColor3 = Color3.fromRGB(34, 197, 94)
+            end
+        end
+    )
+    soundToggle.TextSize = 9
+
+    local notifToggle = MakeButton(guiToggleFrame,
+        UDim2.new(0, 80, 0, 20),
+        UDim2.new(0, 90, 0, 0),
+        "🔔 Notif: ON",
+        Color3.fromRGB(34, 197, 94),
+        function()
+            local current = notifToggle.Text
+            if current:find("ON") then
+                notifToggle.Text = "🔕 Notif: OFF"
+                notifToggle.BackgroundColor3 = Color3.fromRGB(239, 68, 68)
+            else
+                notifToggle.Text = "🔔 Notif: ON"
+                notifToggle.BackgroundColor3 = Color3.fromRGB(34, 197, 94)
+            end
+        end
+    )
+    notifToggle.TextSize = 9
+
+    yPos = yPos + spacing
+    local scriptLabel = MakeLabel(F,
+        UDim2.new(0, 150, 0, 16),
+        UDim2.new(0, 10, 0, yPos),
+        "Pengaturan Script:",
+        Theme.TextSecondary, 11
+    )
+
+    local scriptToggleFrame = Instance.new("Frame")
+    scriptToggleFrame.Size = UDim2.new(0, 180, 0, 20)
+    scriptToggleFrame.Position = UDim2.new(0, 150, 0, yPos)
+    scriptToggleFrame.BackgroundTransparency = 1
+    scriptToggleFrame.Parent = F
+
+    local autoExecToggle = MakeButton(scriptToggleFrame,
+        UDim2.new(0, 80, 0, 20),
+        UDim2.new(0, 0, 0, 0),
+        "▶ Auto-Exec: ON",
+        Color3.fromRGB(34, 197, 94),
+        function()
+            local current = autoExecToggle.Text
+            if current:find("ON") then
+                autoExecToggle.Text = "⏹ Auto-Exec: OFF"
+                autoExecToggle.BackgroundColor3 = Color3.fromRGB(239, 68, 68)
+            else
+                autoExecToggle.Text = "▶ Auto-Exec: ON"
+                autoExecToggle.BackgroundColor3 = Color3.fromRGB(34, 197, 94)
+            end
+        end
+    )
+    autoExecToggle.TextSize = 9
+
+    yPos = yPos + spacing + 20
+    local resetBtn = MakeButton(F,
+        UDim2.new(0, 120, 0, 30),
+        UDim2.new(0, 10, 0, yPos),
+        "🔄 Reset All",
+        Color3.fromRGB(239, 68, 68),
+        function()
+            print("[CustomGUI] Mereset semua pengaturan...")
+        end
+    )
+
+    return F
+end
+
+-- ================================================
+-- BUILD INFO TAB
+-- ================================================
+local function BuildInfoContent()
+    local F = Instance.new("Frame")
+    F.Name = "Info_Content"
+    F.Size = UDim2.new(1, 0, 1, 0)
+    F.BackgroundTransparency = 1
+    F.Visible = false
+    F.ClipsDescendants = true
+    F.ZIndex = 13
+    F.Parent = ContentArea
+
+    local Header = Instance.new("Frame")
+    Header.Size = UDim2.new(1, -14, 0, 30)
+    Header.Position = UDim2.new(0, 7, 0, 8)
+    Header.BackgroundColor3 = Color3.fromRGB(26, 26, 40)
+    Header.BorderSizePixel = 0
+    Header.ZIndex = 14
+    Header.Parent = F
+    Corner(Header, 7)
+
+    local HIcon = Instance.new("TextLabel")
+    HIcon.Size = UDim2.new(0, 26, 1, 0)
+    HIcon.Position = UDim2.new(0, 7, 0, 0)
+    HIcon.BackgroundTransparency = 1
+    HIcon.Text = "ℹ"
+    HIcon.TextSize = 14
+    HIcon.Font = Enum.Font.Gotham
+    HIcon.ZIndex = 15
+    HIcon.Parent = Header
+
+    local HTitle = Instance.new("TextLabel")
+    HTitle.Size = UDim2.new(1, -36, 1, 0)
+    HTitle.Position = UDim2.new(0, 30, 0, 0)
+    HTitle.BackgroundTransparency = 1
+    HTitle.Text = "Info"
+    HTitle.TextColor3 = Theme.TextPrimary
+    HTitle.TextSize = 13
+    HTitle.Font = Enum.Font.GothamBold
+    HTitle.TextXAlignment = Enum.TextXAlignment.Left
+    HTitle.ZIndex = 15
+    HTitle.Parent = Header
+
+    local Div = Instance.new("Frame")
+    Div.Size = UDim2.new(1, -14, 0, 1)
+    Div.Position = UDim2.new(0, 7, 0, 46)
+    Div.BackgroundColor3 = Theme.Border
+    Div.BorderSizePixel = 0
+    Div.ZIndex = 14
+    Div.Parent = F
+
+    local yPos = 55
+
+    local creatorLabel = MakeLabel(F,
+        UDim2.new(0, 200, 0, 20),
+        UDim2.new(0, 10, 0, yPos),
+        "👤 Pembuat: dans",
+        Theme.Accent, 14
+    )
+
+    yPos = yPos + 28
+    local dateLabel = MakeLabel(F,
+        UDim2.new(0, 200, 0, 20),
+        UDim2.new(0, 10, 0, yPos),
+        "📅 Tanggal: 3 Juli 2026",
+        Theme.TextPrimary, 13
+    )
+
+    yPos = yPos + 28
+    local versionLabel = MakeLabel(F,
+        UDim2.new(0, 200, 0, 20),
+        UDim2.new(0, 10, 0, yPos),
+        "📌 Versi: v3.0 FINAL",
+        Theme.TextPrimary, 13
+    )
+
+    yPos = yPos + 50
+    local warnBox = Instance.new("Frame")
+    warnBox.Size = UDim2.new(0, 280, 0, 80)
+    warnBox.Position = UDim2.new(0, 10, 0, yPos)
+    warnBox.BackgroundColor3 = Color3.fromRGB(40, 20, 20)
+    warnBox.BorderSizePixel = 0
+    warnBox.ClipsDescendants = true
+    warnBox.Parent = F
+    Corner(warnBox, 6)
+
+    local warnIcon = Instance.new("TextLabel")
+    warnIcon.Size = UDim2.new(0, 24, 1, 0)
+    warnIcon.Position = UDim2.new(0, 8, 0, 0)
+    warnIcon.BackgroundTransparency = 1
+    warnIcon.Text = "⚠️"
+    warnIcon.TextSize = 16
+    warnIcon.Font = Enum.Font.Gotham
+    warnIcon.TextXAlignment = Enum.TextXAlignment.Center
+    warnIcon.Parent = warnBox
+
+    local warnText = Instance.new("TextLabel")
+    warnText.Size = UDim2.new(1, -40, 1, -12)
+    warnText.Position = UDim2.new(0, 34, 0, 6)
+    warnText.BackgroundTransparency = 1
+    warnText.Text = "GUI ini masih dalam uji Beta jadi Script yang ada di sini mungkin buatan orang lain tapi saya akan membuat GUI atau Script sendiri dan saya akan menghapus Script buatan orang lain di next update jadi JANGAN DI GUNAIN SCRIPT/GUI BUATAN GW INI"
+    warnText.TextColor3 = Color3.fromRGB(255, 200, 150)
+    warnText.TextSize = 10
+    warnText.Font = Enum.Font.Gotham
+    warnText.TextXAlignment = Enum.TextXAlignment.Left
+    warnText.TextYAlignment = Enum.TextYAlignment.Top
+    warnText.TextWrapped = true
+    warnText.Parent = warnBox
+
+    return F
+end
+
+-- ================================================
+-- BUILD TAB BUTTON
+-- ================================================
+local function BuildTabBtn(cfg, index)
+    local yPos = TAB_PAD + (index - 1) * (TAB_H + TAB_GAP)
+
+    local Btn = Instance.new("TextButton")
+    Btn.Name = cfg.id .. "_Tab"
+    Btn.Size = UDim2.new(0, 78, 0, TAB_H)
+    Btn.Position = UDim2.new(0, 6, 0, yPos)
+    Btn.BackgroundColor3 = Theme.TabInactive
+    Btn.Text = ""
+    Btn.BorderSizePixel = 0
+    Btn.AutoButtonColor = false
+    Btn.ZIndex = 14
+    Btn.Parent = Sidebar
+    Corner(Btn, 8)
+
+    local Bar = Instance.new("Frame")
+    Bar.Size = UDim2.new(0, 3, 0, 24)
+    Bar.Position = UDim2.new(0, 2, 0.5, -12)
+    Bar.BackgroundColor3 = Theme.Accent
+    Bar.BorderSizePixel = 0
+    Bar.Visible = false
+    Bar.ZIndex = 15
+    Bar.Parent = Btn
+    Corner(Bar, 3)
+
+    local IcoLbl = Instance.new("TextLabel")
+    IcoLbl.Size = UDim2.new(1, 0, 0, 22)
+    IcoLbl.Position = UDim2.new(0, 0, 0, 4)
+    IcoLbl.BackgroundTransparency = 1
+    IcoLbl.Text = cfg.icon
+    IcoLbl.TextSize = 18
+    IcoLbl.Font = Enum.Font.Gotham
+    IcoLbl.TextXAlignment = Enum.TextXAlignment.Center
+    IcoLbl.ZIndex = 15
+    IcoLbl.Parent = Btn
+
+    local NameLbl = Instance.new("TextLabel")
+    NameLbl.Size = UDim2.new(1, 0, 0, 14)
+    NameLbl.Position = UDim2.new(0, 0, 0, 27)
+    NameLbl.BackgroundTransparency = 1
+    NameLbl.Text = cfg.label
+    NameLbl.TextColor3 = Theme.TabText
+    NameLbl.TextSize = 8
+    NameLbl.Font = Enum.Font.GothamSemibold
+    NameLbl.TextXAlignment = Enum.TextXAlignment.Center
+    NameLbl.ZIndex = 15
+    NameLbl.Parent = Btn
+
+    return Btn, NameLbl, Bar
+end
+
+-- ================================================
+-- ACTIVATE TAB
+-- ================================================
+local function ActivateTab(id)
+    for _, td in ipairs(Tabs) do
+        local on = (td.id == id)
+        Tween(td.btn, {BackgroundColor3 = on and Theme.TabActive or Theme.TabInactive}, 0.15)
+        td.nameLbl.TextColor3 = on and Theme.TabTextActive or Theme.TabText
+        td.bar.Visible = on
+        td.content.Visible = on
+    end
+    ActiveTab = id
+end
+
+-- ================================================
+-- REGISTER ALL TABS
+-- ================================================
+local tabBuilders = {
+    Main = BuildMainContent,
+    Aksesoris = BuildAksesorisContent,
+    CopyAvatar = BuildCopyAvatarContent,
+    Setting = BuildSettingContent,
+    Info = BuildInfoContent,
+}
+
+for i, cfg in ipairs(TabConfig) do
+    local btn, nameLbl, bar = BuildTabBtn(cfg, i)
+    local content = tabBuilders[cfg.id]()
+
+    local td = {id = cfg.id, btn = btn, nameLbl = nameLbl, bar = bar, content = content}
+    table.insert(Tabs, td)
+
+    btn.MouseButton1Click:Connect(function()
+        ActivateTab(cfg.id)
+    end)
+
+    btn.MouseEnter:Connect(function()
+        if ActiveTab ~= cfg.id then
+            Tween(btn, {BackgroundColor3 = Color3.fromRGB(30, 30, 46)}, 0.12)
+        end
+    end)
+    btn.MouseLeave:Connect(function()
+        if ActiveTab ~= cfg.id then
+            Tween(btn, {BackgroundColor3 = Theme.TabInactive}, 0.12)
+        end
+    end)
+end
+
+ActivateTab("Main")
+
+-- ================================================
+-- WINDOW CONTROLS
+-- ================================================
+local minimized = false
+
+WinBtnMin.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    Tween(MainFrame,
+        {Size = minimized and UDim2.new(0, 420, 0, 38) or UDim2.new(0, 420, 0, 300)},
+        0.25)
+end)
+
+WinBtnClose.MouseButton1Click:Connect(function()
+    Tween(MainFrame, {BackgroundTransparency = 1, Size = UDim2.new(0, 420, 0, 0)}, 0.2)
+    Tween(MainStroke, {Transparency = 1}, 0.2)
+    task.wait(0.25)
+    ScreenGui:Destroy()
+end)
+
+-- ================================================
+-- DRAG
+-- ================================================
+local dragging, dragStart, frameStart = false, nil, nil
+
+TopBar.InputBegan:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = Vector2.new(i.Position.X, i.Position.Y)
+        frameStart = MainFrame.Position
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(i)
+    if dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+        local d = Vector2.new(i.Position.X, i.Position.Y) - dragStart
+        MainFrame.Position = UDim2.new(
+            frameStart.X.Scale, frameStart.X.Offset + d.X,
+            frameStart.Y.Scale, frameStart.Y.Offset + d.Y
+        )
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+
+-- ================================================
+-- LOADING → LAUNCH ANIMATION
+-- ================================================
+local launched = false
+
+LogoCircle.MouseButton1Click:Connect(function()
+    if launched then return end
+    launched = true
+    pulsing = false
+
+    Tween(LogoCircle, {BackgroundTransparency = 0.35}, 0.08)
+    task.wait(0.1)
+    Tween(LogoCircle, {BackgroundTransparency = 0}, 0.1)
+    task.wait(0.12)
+
+    Tween(LoadHint, {TextTransparency = 1}, 0.18)
+    Tween(LoadTitle, {TextTransparency = 1}, 0.18)
+    Tween(VerTag, {TextTransparency = 1}, 0.18)
+    task.wait(0.22)
+
+    Tween(LogoCircle, {BackgroundTransparency = 1,
+        Size = UDim2.new(0, 60, 0, 60), Position = UDim2.new(0.5, -30, 0.5, -50)}, 0.32)
+    Tween(LogoLetter, {TextTransparency = 1}, 0.28)
+    Tween(GlowRing, {BackgroundTransparency = 1,
+        Size = UDim2.new(0, 70, 0, 70), Position = UDim2.new(0.5, -35, 0.5, -58)}, 0.32)
+    Tween(GlowBG, {BackgroundTransparency = 1}, 0.32)
+    task.wait(0.36)
+
+    Tween(LoadScreen, {BackgroundTransparency = 1}, 0.35)
+    task.wait(0.38)
+    LoadScreen.Visible = false
+
+    MainFrame.Size = UDim2.new(0, 420, 0, 260)
+    MainFrame.BackgroundTransparency = 1
+    MainStroke.Transparency = 1
+
+    Tween(MainFrame,
+        {BackgroundTransparency = 0, Size = UDim2.new(0, 420, 0, 300)},
+        0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+    Tween(MainStroke, {Transparency = 0}, 0.45)
+end)
+
+print("[CustomGUI v3 FINAL] Semua fitur berhasil dimuat!")
+print("✅ Korblox | ✅ Headless | ✅ Sukuna R6 | ✅ Jun R6 | ✅ Kurdish R6 | ✅ SCROLL MAIN TAB")
