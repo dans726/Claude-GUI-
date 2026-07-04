@@ -1,7 +1,7 @@
 -- ================================================
 -- CUSTOM GUI v3 - FINAL! DELTA COMPATIBLE
 -- Korblox ✅ | Headless ✅ | SCROLL MAIN TAB ✅
--- Kurdish Animation R6 ✅
+-- 8 Scripts di Main Tab! ✅
 -- ================================================
 
 local Players = game:GetService("Players")
@@ -38,6 +38,8 @@ local Theme = {
     Green = Color3.fromRGB(34, 197, 94),
     Red = Color3.fromRGB(239, 68, 68),
     Orange = Color3.fromRGB(251, 146, 60),
+    Purple = Color3.fromRGB(168, 85, 247),
+    Gold = Color3.fromRGB(255, 165, 0),
 }
 
 -- ================================================
@@ -504,7 +506,7 @@ local function ResetAppearance()
 end
 
 -- ================================================
--- BUILD MAIN TAB (DENGAN SCROLL + KURDISH R6)
+-- BUILD MAIN TAB (DENGAN SCROLL + 8 SCRIPT!)
 -- ================================================
 local function BuildMainContent()
     local F = Instance.new("Frame")
@@ -577,7 +579,7 @@ local function BuildMainContent()
     local yPos = 10
     local spacing = 52
 
-    -- FOXNAME
+    -- 1. FOXNAME
     local foxBtn = MakeButton(Container,
         UDim2.new(0, 120, 0, 34),
         UDim2.new(0, 5, 0, yPos),
@@ -594,7 +596,7 @@ local function BuildMainContent()
         Theme.TextSecondary, 9
     )
 
-    -- VOIDWARE
+    -- 2. VOIDWARE
     yPos = yPos + spacing
     local voidBtn = MakeButton(Container,
         UDim2.new(0, 120, 0, 34),
@@ -612,7 +614,7 @@ local function BuildMainContent()
         Theme.TextSecondary, 9
     )
 
-    -- BONAPARTE
+    -- 3. BONAPARTE
     yPos = yPos + spacing
     local bonaparteBtn = MakeButton(Container,
         UDim2.new(0, 120, 0, 34),
@@ -630,7 +632,7 @@ local function BuildMainContent()
         Theme.TextSecondary, 9
     )
 
-    -- SUKUNA R6
+    -- 4. SUKUNA R6
     yPos = yPos + spacing
     local sukunaBtn = MakeButton(Container,
         UDim2.new(0, 120, 0, 34),
@@ -648,7 +650,7 @@ local function BuildMainContent()
         Theme.TextSecondary, 9
     )
 
-    -- JUN R6
+    -- 5. JUN R6
     yPos = yPos + spacing
     local junBtn = MakeButton(Container,
         UDim2.new(0, 120, 0, 34),
@@ -666,7 +668,7 @@ local function BuildMainContent()
         Theme.TextSecondary, 9
     )
 
-    -- 🔥 KURDISH ANIMATION R6
+    -- 6. KURDISH ANIMATION R6
     yPos = yPos + spacing
     local kurdishBtn = MakeButton(Container,
         UDim2.new(0, 120, 0, 34),
@@ -681,6 +683,42 @@ local function BuildMainContent()
         UDim2.new(0, 130, 0, 16),
         UDim2.new(0, 135, 0, yPos + 10),
         "R6 Animation",
+        Theme.TextSecondary, 9
+    )
+
+    -- 7. SHINJI SCRIPT R6
+    yPos = yPos + spacing
+    local shinjiBtn = MakeButton(Container,
+        UDim2.new(0, 120, 0, 34),
+        UDim2.new(0, 5, 0, yPos),
+        "⚔️ SHINJI R6",
+        Color3.fromRGB(168, 85, 247),
+        function()
+            ExecuteScript("https://pastebin.com/raw/JchCqgdZ", "SHINJI SCRIPT R6")
+        end
+    )
+    local shinjiLabel = MakeLabel(Container,
+        UDim2.new(0, 130, 0, 16),
+        UDim2.new(0, 135, 0, yPos + 10),
+        "R6 Script",
+        Theme.TextSecondary, 9
+    )
+
+    -- 8. MARTIAL LEGENDS
+    yPos = yPos + spacing
+    local martialBtn = MakeButton(Container,
+        UDim2.new(0, 120, 0, 34),
+        UDim2.new(0, 5, 0, yPos),
+        "🥋 MARTIAL",
+        Color3.fromRGB(255, 165, 0),
+        function()
+            ExecuteScript("https://pastebin.com/raw/hqvtEDfG", "MARTIAL LEGENDS")
+        end
+    )
+    local martialLabel = MakeLabel(Container,
+        UDim2.new(0, 130, 0, 16),
+        UDim2.new(0, 135, 0, yPos + 10),
+        "Legends Script",
         Theme.TextSecondary, 9
     )
 
@@ -1375,4 +1413,4 @@ LogoCircle.MouseButton1Click:Connect(function()
 end)
 
 print("[CustomGUI v3 FINAL] Semua fitur berhasil dimuat!")
-print("✅ Korblox | ✅ Headless | ✅ Sukuna R6 | ✅ Jun R6 | ✅ Kurdish R6 | ✅ SCROLL MAIN TAB")
+print("✅ Korblox | ✅ Headless | ✅ 8 Scripts di Main Tab | ✅ SCROLL MAIN TAB")
